@@ -265,7 +265,7 @@ public output.
 
 - **Time Zone:** America/New\_York
 - **Reporting Window:** 7 inclusive calendar dates (latest may be partial)
-- **Date Range:** 2026-11-22 - 2026-11-28
+- **Date Range:** 2026-11-23 - 2026-11-29
 - **Total Tracked:** 7 hrs 19 mins
 - **Daily Average:** 1 hr 2 mins
 - **Best Day:** 2026-11-23 (4 hrs 11 mins)
@@ -300,7 +300,7 @@ _Category names, including "AI Coding," are WakaTime classifications and do not 
 
 </details>
 
-_Last successful refresh: 2026-11-29 00:10:31 UTC_
+_Last successful refresh: 2026-11-30 00:10:34 UTC_
 <!--END_SECTION:waka-->
 
 ## 🌐 Connect With Me
