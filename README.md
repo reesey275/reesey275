@@ -265,41 +265,41 @@ public output.
 
 - **Time Zone:** America/New\_York
 - **Reporting Window:** 7 inclusive calendar dates (latest may be partial)
-- **Date Range:** 2026-11-24 - 2026-11-30
-- **Total Tracked:** 3 hrs 7 mins
-- **Daily Average:** 26 mins
+- **Date Range:** 2026-11-25 - 2026-12-01
+- **Total Tracked:** 1 hr 36 mins
+- **Daily Average:** 13 mins
 - **Best Day:** 2026-11-25 (1 hr 36 mins)
 
 ### Languages
 
-- Markdown: 1 hr 30 mins (48.40%)
-- PowerShell: 51 mins (27.43%)
-- Text: 21 mins (11.39%)
-- Other: 21 mins (11.26%)
-- Git Config: 1 min (0.92%)
+- PowerShell: 51 mins (53.21%)
+- Text: 17 mins (18.39%)
+- Other: 13 mins (13.70%)
+- Markdown: 13 mins (13.54%)
+- JSON with Comments: 1 min (1.07%)
 
 ### Editors
 
-- VS Code: 2 hrs 45 mins (88.29%)
-- Copilot CLI: 21 mins (11.71%)
+- VS Code: 1 hr 14 mins (77.29%)
+- Copilot CLI: 21 mins (22.71%)
 - Copilot: 0 mins (0.00%)
 
 ### Operating Systems
 
-- Windows: 3 hrs 7 mins (100.00%)
+- Windows: 1 hr 36 mins (100.00%)
 
 ### Categories
 
-- AI Coding: 2 hrs 37 mins (83.78%)
-- Coding: 16 mins (8.79%)
-- Writing Docs: 13 mins (7.17%)
-- Debugging: 0 mins (0.27%)
+- AI Coding: 1 hr 8 mins (70.67%)
+- Coding: 14 mins (15.26%)
+- Writing Docs: 13 mins (13.54%)
+- Debugging: 0 mins (0.53%)
 
 _Category names, including "AI Coding," are WakaTime classifications and do not measure authorship._
 
 </details>
 
-_Last successful refresh: 2026-12-01 00:12:48 UTC_
+_Last successful refresh: 2026-12-02 00:11:18 UTC_
 <!--END_SECTION:waka-->
 
 ## 🌐 Connect With Me
