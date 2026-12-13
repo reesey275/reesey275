@@ -124,7 +124,7 @@ fetch_all_threads() {
       query_args+=(-F after="${cursor}")
     fi
 
-    local result="" gh_stderr="" stderr_file gh_status=0
+    local result="" gh_stderr="" gh_line="" stderr_file gh_status=0
     stderr_file="$(mktemp)"
     result="$(gh api graphql "${query_args[@]}" 2>"${stderr_file}")" || gh_status=$?
     gh_stderr="$(cat "${stderr_file}")"
@@ -133,7 +133,9 @@ fetch_all_threads() {
     if [[ ${gh_status} -ne 0 ]]; then
       emit_error "❌ GitHub CLI GraphQL request failed (page ${page}, exit ${gh_status})."
       if [[ -n "${gh_stderr}" ]]; then
-        sed 's/^/   /' <<<"${gh_stderr}" | redact_diagnostic >&2
+        while IFS= read -r gh_line; do
+          emit_error "   ${gh_line}"
+        done <<<"${gh_stderr}"
       fi
       report_graphql_errors "${result}"
       exit 3
