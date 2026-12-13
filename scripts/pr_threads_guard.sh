@@ -87,7 +87,29 @@ query($owner: String!, $name: String!, $number: Int!, $after: String) {
 '
 
 # ─────────────────────────────────────────────────────────────
+# Diagnostics (stderr only, credentials redacted)
+# ─────────────────────────────────────────────────────────────
+
+redact_diagnostic() {
+  sed -E \
+    -e 's/(gh[pousr]_)[A-Za-z0-9_]+/\1[REDACTED]/g' \
+    -e 's/github_pat_[A-Za-z0-9_]+/github_pat_[REDACTED]/g' \
+    -e 's/([Aa]uthorization:[[:space:]]*).*/\1[REDACTED]/' \
+    -e 's/([Bb]earer[[:space:]]+)[^[:space:]]+/\1[REDACTED]/g'
+}
+
+emit_error() {
+  printf '%s\n' "$@" | redact_diagnostic >&2
+}
+
+report_graphql_errors() {
+  jq -r '.errors[]? | "   - " + ((.message // "(no message)") | tostring)' \
+    <<<"$1" 2>/dev/null | redact_diagnostic >&2 || true
+}
+
+# ─────────────────────────────────────────────────────────────
 # Fetch all threads (paginated)
+# stdout: structured JSON result only. Failures: stderr, exit 3.
 # ─────────────────────────────────────────────────────────────
 
 fetch_all_threads() {
@@ -102,35 +124,60 @@ fetch_all_threads() {
       query_args+=(-F after="${cursor}")
     fi
 
-    local result
-    result="$(gh api graphql "${query_args[@]}" 2>&1)" || {
-      echo "❌ GraphQL query failed (page ${page}): ${result}"
-      exit 3
-    }
+    local result="" gh_stderr="" stderr_file gh_status=0
+    stderr_file="$(mktemp)"
+    result="$(gh api graphql "${query_args[@]}" 2>"${stderr_file}")" || gh_status=$?
+    gh_stderr="$(cat "${stderr_file}")"
+    rm -f "${stderr_file}"
 
-    # Check for API errors
-    if echo "${result}" | jq -e '.errors' >/dev/null 2>&1; then
-      echo "❌ API error:"
-      echo "${result}" | jq -r '.errors[].message'
+    if [[ ${gh_status} -ne 0 ]]; then
+      emit_error "❌ GitHub CLI GraphQL request failed (page ${page}, exit ${gh_status})."
+      if [[ -n "${gh_stderr}" ]]; then
+        sed 's/^/   /' <<<"${gh_stderr}" | redact_diagnostic >&2
+      fi
+      report_graphql_errors "${result}"
       exit 3
     fi
 
-    # Check if pullRequest exists
-    if echo "${result}" | jq -e '.data.repository.pullRequest == null' >/dev/null 2>&1; then
-      echo "❌ Pull request #${PR} not found in ${OWNER}/${REPO}"
-      echo "   Possible causes: wrong PR number, wrong repository, or insufficient permissions"
+    if ! jq -e 'type == "object"' >/dev/null 2>&1 <<<"${result}"; then
+      emit_error "❌ Invalid GitHub API response (page ${page}): expected a JSON object."
+      exit 3
+    fi
+
+    if jq -e '(.errors // []) | length > 0' >/dev/null 2>&1 <<<"${result}"; then
+      emit_error "❌ GitHub GraphQL API returned errors (page ${page}):"
+      report_graphql_errors "${result}"
+      exit 3
+    fi
+
+    if ! jq -e '.data | type == "object"' >/dev/null 2>&1 <<<"${result}"; then
+      emit_error "❌ Invalid GitHub API response (page ${page}): missing data object."
+      exit 3
+    fi
+
+    if jq -e '.data.repository.pullRequest == null' >/dev/null 2>&1 <<<"${result}"; then
+      emit_error \
+        "❌ Pull request #${PR} not found in ${OWNER}/${REPO}" \
+        "   Possible causes: wrong PR number, wrong repository, or insufficient permissions"
+      exit 3
+    fi
+
+    if ! jq -e '.data.repository.pullRequest.reviewThreads
+        | (.nodes | type == "array")
+          and (.pageInfo.hasNextPage | type == "boolean")
+          and (.pageInfo.hasNextPage == false or (.pageInfo.endCursor | type == "string"))' \
+        >/dev/null 2>&1 <<<"${result}"; then
+      emit_error "❌ Invalid GitHub API response (page ${page}): malformed reviewThreads structure."
       exit 3
     fi
 
     # Extract title (only on first page)
     if [[ -z "${pr_title}" ]]; then
-      pr_title="$(echo "${result}" | jq -r '.data.repository.pullRequest.title // "(unknown)"')"
-
+      pr_title="$(jq -r '.data.repository.pullRequest.title // "(unknown)" | tostring' <<<"${result}")"
     fi
 
-    # Extract threads from this page
     local page_threads
-    page_threads="$(echo "${result}" | jq -e '.data.repository.pullRequest.reviewThreads.nodes | if type == "array" then . else error("invalid threads") end')" || exit 3
+    page_threads="$(jq '.data.repository.pullRequest.reviewThreads.nodes' <<<"${result}")"
     all_threads="$(echo "${all_threads}" "${page_threads}" | jq -s 'add')"
 
     # Check for next page
@@ -213,7 +260,10 @@ display_threads() {
 
 echo "== Fetching review threads for PR #${PR} =="
 THREAD_RESULT="$(fetch_all_threads)" || exit 3
-THREADS="$(jq -e '.threads | if type == "array" then . else error("invalid threads") end' <<<"${THREAD_RESULT}")" || exit 3
+THREADS="$(jq -e '.threads | if type == "array" then . else error("invalid threads") end' <<<"${THREAD_RESULT}" 2>/dev/null)" || {
+  emit_error "❌ Internal error: review thread result was not valid structured JSON."
+  exit 3
+}
 PR_TITLE="$(jq -r '.title' <<<"${THREAD_RESULT}")"
 
 # shellcheck disable=SC2034  # TOTAL used for context/debugging
