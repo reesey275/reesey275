@@ -1,17 +1,18 @@
-# Runtime logs (keep directory)
-logs/*
-!logs/.gitkeep
+# Local secrets and runtime data
+.env
+.env.*
+!.env.example
+!.env.TEMPLATE
+logs/
+.codex/.state/
 
-# Codex agent state (keep directory)
-.codex/.state/*
-!.codex/.state/.gitkeep
+# Local dependencies and caches
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
 
 # Sensitive resume/personal info - PDFs may contain private contact details
 resume/*.pdf
 *.pdf
-# Allow markdown resumes (sanitized public version)
 !resume/resume.md
-
-# Python cache files
-__pycache__/
-*.py[cod]

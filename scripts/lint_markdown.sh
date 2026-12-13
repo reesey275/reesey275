@@ -45,9 +45,8 @@ if command -v markdownlint-cli2 >/dev/null 2>&1; then
     status=1
   fi
 else
-  if ! npx --yes markdownlint-cli2@0.20.0 "${lint_cmd[@]}"; then
-    status=1
-  fi
+  printf "%s\n" "Error: markdownlint-cli2 is required; use an approved existing installation or hosted CI." >&2
+  exit 127
 fi
 
 exit $status

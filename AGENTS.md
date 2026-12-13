@@ -1,3 +1,26 @@
+## Repository Purpose and Execution Boundaries
+
+This repository is a public professional portfolio, not an application runtime,
+developer provisioning environment, agent orchestration platform, or infrastructure
+deployment repository.
+
+Permitted automation is limited to maintaining professional documentation,
+generating approved public profile statistics, validating repository content, and
+enforcing repository quality and review requirements.
+
+Do not introduce local software installers, shell startup modifications, credential
+bootstrapping or synchronization, agent runtime provisioning, MCP server services,
+or unrelated application scaffolding. Never automatically resolve review threads.
+Missing local tools must cause a clear failure; do not download or install them
+implicitly. Approved, version-pinned tool installation in isolated GitHub-hosted
+CI runners remains permitted.
+
+Any expansion of the executable or workflow inventory requires explicit owner
+approval and a corresponding update to the repository boundary regression tests.
+Do not change branch protection, credentials, or the existing profile content
+without separate owner authorization. Human review and merge authority remain
+with the repository owner; existing approved statistics automation is unchanged.
+
 Setup commands Codex should run
 
 Markdown checks: bash scripts/lint_markdown.sh (runs markdownlint-cli2 with the same patterns as CI; set RUN_LINE_CHECKS=1 to also flag long lines and trailing whitespace)
@@ -140,7 +163,7 @@ scripts/pr_threads_guard.sh <PR_NUMBER>
    ```bash
    # Use explicit strict mode before merge; only continue after it exits 0
    scripts/pr_threads_guard.sh <PR_NUMBER> --check --strict
-   gh pr merge <PR_NUMBER> --squash
+   # Stop for the owner to review and merge in GitHub UI.
    ```
 
 ### Script Modes and Options
@@ -152,13 +175,7 @@ scripts/pr_threads_guard.sh <PR_NUMBER>        # Read-only check
 scripts/pr_threads_guard.sh <PR_NUMBER> --check  # Explicit check
 ```
 
-**Human-only mode (AGENTS BLOCKED)**:
-
-```bash
-# AGENTS CANNOT USE THESE - Will fail if AGENT_CONTEXT=true
-scripts/pr_threads_guard.sh <PR_NUMBER> --resolve-bot-threads --annotate
-scripts/pr_threads_guard.sh <PR_NUMBER> --resolve-bot-threads --force
-```
+Thread resolution is performed by the human owner in GitHub UI. The guard has no write mode.
 
 **Strict mode** (selected explicitly for merge governance):
 
@@ -170,8 +187,6 @@ scripts/pr_threads_guard.sh <PR_NUMBER> --strict
 `CI=true` and `AGENT_CONTEXT=true` do not select strict mode implicitly. The
 Quality Gate passes `--strict` explicitly so its mode is visible and testable.
 
-**Note**: The `--resolve-bot-threads` mode is human-only and will fail if agent context is detected.
-
 ### Exit Codes Reference
 
 The `pr_threads_guard.sh` script uses exit codes to indicate different outcomes:
@@ -181,15 +196,13 @@ The `pr_threads_guard.sh` script uses exit codes to indicate different outcomes:
   current technical feedback from an outdated-thread human handoff
 - **2** - Usage error (incorrect command syntax or missing arguments)
 - **3** - API error (network issues, authentication failure, GitHub API problems)
-- **4** - Annotation failed (human-only operation attempted without proper authorization)
-- **5** - Force blocked (agent attempted to use `--resolve-bot-threads` in agent context)
 
 **Usage in Scripts**:
 
 ```bash
 if scripts/pr_threads_guard.sh "$PR_NUMBER" --check --strict; then
   echo "No blocking threads, safe to merge"
-  gh pr merge "$PR_NUMBER" --squash
+  echo "Owner review and merge required"
 else
   echo "Blocking threads exist, cannot merge"
   exit 1
@@ -210,65 +223,10 @@ When multiple workflows perform duplicate checks, consolidate them to reduce CI 
 
 ### Updating Branch Protection After Workflow Changes
 
-**Critical**: When workflow job names change, branch protection rules MUST be updated.
-
-#### Step 1: Identify Current Protection Settings
-
-```bash
-# Get current required checks
-gh api repos/OWNER/REPO/branches/main/protection
-
-# Look for "required_status_checks" section
-# Note the "contexts" array and "checks" array with app_id
-```
-
-#### Step 2: Determine New Check Name
-
-```yaml
-
-# In new workflow file (e.g., quality.yml)
-jobs:
-  quality:  # <-- This is the check name
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        # ...
-```
-
-The required status check will be: `"Workflow Name / job-name"`
-Example: `"Quality Gate / quality"`
-
-#### Step 3: Update Branch Protection
-
-```bash
-# Replace old checks with new consolidated check
-echo '{
-  "strict": true,
-  "checks": [
-    {
-      "context": "quality",
-      "app_id": 15368
-    }
-  ]
-}' | gh api --method PATCH \
-  repos/OWNER/REPO/branches/main/protection/required_status_checks \
-  --input -
-```
-
-**Important Notes**:
-- Use `app_id: 15368` for GitHub Actions checks
-- JSON must use proper types: boolean for `strict`, integer for `app_id`
-- The `context` value is the job name from the workflow
-- All old check names will be replaced by the new check(s)
-
-#### Step 4: Verify Update
-
-```bash
-# Confirm new protection rules
-gh api repos/OWNER/REPO/branches/main/protection/required_status_checks
-
-# Should show only new check name(s)
-```
+Only the repository owner may authorize settings changes. Compare the actual
+required checks in GitHub Settings with the current `quality` job and preserve
+all other protections. Do not replace or weaken checks automatically. See
+[Branch Protection Rules](docs/BRANCH_PROTECTION_RULES.md).
 
 ### Workflow Best Practices
 

@@ -20,10 +20,10 @@ All GitHub Actions MUST be pinned to full commit SHAs (not tags) to prevent supp
 | Field       | Value                                                           |
 | ----------- | --------------------------------------------------------------- |
 | Repository  | [actions/checkout](https://github.com/actions/checkout)         |
-| Version     | v4                                                              |
-| SHA         | `34e114876b0b11c390a56381ad16ebd13914f8d5`                      |
+| Version     | v6.0.1                                                              |
+| SHA         | `8e8c483db84b4bee98b60c0593521ed34d9990e8`                      |
 | Used in     | All workflows                                                   |
-| Added       | 2025-12                                                         |
+| Observed in current workflows | 2026-12                                                         |
 
 #### Why actions/checkout Is Used
 
@@ -33,7 +33,7 @@ Official GitHub action for repository checkout. Required for any workflow that n
 
 - **Publisher**: GitHub (official first-party action)
 - **Trust level**: Highest - maintained by GitHub
-- **No additional review required**: First-party actions are implicitly trusted
+- **Review**: Pin to the observed full commit SHA; verify release provenance before upgrades.
 
 ---
 
@@ -46,6 +46,8 @@ Official GitHub action for repository checkout. Required for any workflow that n
 ---
 
 ## Audit Log
+
+The current pin reflects the workflow source observed in December 2026, not a new dependency upgrade or a separate release approval.
 
 | Date       | Action                          | Change                       | Reviewer  |
 | ---------- | ------------------------------- | ---------------------------- | --------- |
