@@ -100,7 +100,7 @@ same component is being described.
 
 [Ghostscript UI](../../projects/ghostscript_ui/README.md) and
 [Education Tools](../../projects/education_tools/README.md) retain public
-project sketches and setup placeholders. The historical portfolio describes
+historical project sketches. The historical portfolio describes
 Ghostscript UI as an internal automation candidate and the educational tools
 as in development. These records support project history and proposed
 architecture, not a verified public release or current deployment.

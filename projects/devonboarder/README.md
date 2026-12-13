@@ -42,13 +42,12 @@ the planner opens remediation tasks and keeps contributors in phase until the
 gap is closed. The [AAR and Quality Automation](docs/automation.md) overview
 captures the feedback loops.
 
-## Automation Entry Points
+## Historical Automation Entry Points
 
-- [`scripts/setup.sh`](scripts/setup.sh) – compatibility shim that keeps the
-  legacy Bash harness available while delegating to the hybrid automation
-  framework as services migrate.
-- Shared program automation lives in the control plane task runner referenced
-  throughout the docs above; use the Discord bot to trigger the latest flows.
+This documentation records an earlier hybrid shell/Python design. The legacy
+setup shim is retired from this portfolio. For implementation and usage, consult
+the [DevOnboarder source repository](https://github.com/theangrygamershowproductions/DevOnboarder).
+The historical design does not establish current rollout or enforcement.
 
 ## Additional Resources
 

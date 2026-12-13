@@ -1,3 +1,26 @@
+## Repository Purpose and Execution Boundaries
+
+This repository is a public professional portfolio, not an application runtime,
+developer provisioning environment, agent orchestration platform, or infrastructure
+deployment repository.
+
+Permitted automation is limited to maintaining professional documentation,
+generating approved public profile statistics, validating repository content, and
+enforcing repository quality and review requirements.
+
+Do not introduce local software installers, shell startup modifications, credential
+bootstrapping or synchronization, agent runtime provisioning, MCP server services,
+or unrelated application scaffolding. Never automatically resolve review threads.
+Missing local tools must cause a clear failure; do not download or install them
+implicitly. Approved, version-pinned tool installation in isolated GitHub-hosted
+CI runners remains permitted.
+
+Any expansion of the executable or workflow inventory requires explicit owner
+approval and a corresponding update to the repository boundary regression tests.
+Do not change branch protection, credentials, or the existing profile content
+without separate owner authorization. Human review and merge authority remain
+with the repository owner; existing approved statistics automation is unchanged.
+
 # GitHub Copilot Instructions for reesey275
 
 ## Project Overview
@@ -185,40 +208,9 @@ The `quality.yml` workflow consolidates all quality checks into a single sequent
 
 ### Modifying Workflows
 
-When changing workflow job names or consolidating workflows:
-
-1. **Update the workflow file** in `.github/workflows/`
-2. **Update branch protection** to use new check name:
-
-```bash
-# Get current protection settings
-gh api repos/reesey275/reesey275/branches/main/protection
-
-# Update required checks (replace old with new)
-echo '{
-   "strict": true,
-   "checks": [
-      {
-         "context": "quality",
-         "app_id": 15368
-      }
-   ]
-}' | gh api --method PATCH \
-   repos/reesey275/reesey275/branches/main/protection/required_status_checks \
-   --input -
-```
-
-1. **Verify protection update**:
-
-```bash
-gh api repos/reesey275/reesey275/branches/main/protection/required_status_checks
-```
-
-**Critical Notes**:
-- The `context` value must match the job name in the workflow
-- Use `app_id: 15368` for GitHub Actions checks
-- JSON types matter: `strict` is boolean, `app_id` is integer
-- All old checks are replaced when updating
+When modifying a workflow, preserve the current required check names. If a
+change is necessary, the owner must verify the settings and approve any
+protection updates separately. Do not change branch protection from agent tasks.
 
 ## When Something Breaks
 
@@ -249,7 +241,7 @@ The repository enforces **mandatory human-in-the-loop review** through `scripts/
 **What Agents CANNOT Do**:
 - ❌ Resolve/close review threads
 - ❌ Force-merge PRs with active threads
-- ❌ Use `--resolve-bot-threads` flag (human-only)
+- ❌ Use programmatic review-thread resolution
 
 ### When Copilot Leaves Review Comments
 
@@ -274,7 +266,7 @@ scripts/pr_threads_guard.sh <PR_NUMBER>
 
 ```bash
 # Make changes to fix the issues
-git add .
+# Stage only the reviewed files.
 git commit -m "FIX(component): address Copilot review feedback"
 git push
 ```
@@ -294,14 +286,14 @@ scripts/pr_threads_guard.sh <PR_NUMBER>
 1. **STOP and wait** - a human must resolve threads in GitHub UI:
    - Only humans can mark threads as "Resolved"
    - Do not attempt workarounds or force options
-   - Do not try to use `--resolve-bot-threads` (agent-blocked)
+   - The guard is read-only; no mutation flags are supported
 
 1. **Merge only when clear**:
 
 ```bash
 # Use explicit strict mode before merge; only continue after it exits 0
 scripts/pr_threads_guard.sh <PR_NUMBER> --check --strict
-gh pr merge <PR_NUMBER> --squash
+# Stop for the owner to review and merge in GitHub UI.
 ```
 
 **Result**: The standard check distinguishes current feedback from a human
@@ -312,8 +304,6 @@ handoff. Explicit strict mode blocks every unresolved thread before merge.
 - `1` - Unresolved threads block under the selected mode
 - `2` - Usage error (check command syntax)
 - `3` - API error (check network/authentication)
-- `4` - Annotation failed (human-only operation)
-- `5` - Force blocked (agent attempted human-only operation)
 
 ---
 

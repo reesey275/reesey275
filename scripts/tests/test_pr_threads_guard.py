@@ -15,10 +15,11 @@ GUARD = PROJECT_ROOT / "scripts" / "pr_threads_guard.sh"
 class ReviewThreadGuardTests(unittest.TestCase):
     def run_guard(
         self,
-        state: str,
+        state: str = "active",
         *,
         strict: bool = False,
         ci: bool = False,
+        raw_response: tuple[str, str, int] | None = None,
     ) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as temporary_directory:
             fake_bin = pathlib.Path(temporary_directory)
@@ -35,6 +36,11 @@ class ReviewThreadGuardTests(unittest.TestCase):
                     fi
 
                     if [[ "${1:-}" == "api" && "${2:-}" == "graphql" ]]; then
+                      if [[ -n "${TEST_GH_RAW+x}" ]]; then
+                        printf '%s' "${TEST_GH_STDOUT}"
+                        printf '%s' "${TEST_GH_STDERR}" >&2
+                        exit "${TEST_GH_EXIT}"
+                      fi
                       case "${TEST_THREAD_STATE:?}" in
                         active)
                           resolved=false
@@ -72,6 +78,12 @@ class ReviewThreadGuardTests(unittest.TestCase):
             environment = os.environ.copy()
             environment["PATH"] = f"{fake_bin}:{environment['PATH']}"
             environment["TEST_THREAD_STATE"] = state
+            if raw_response is not None:
+                stdout, stderr, exit_code = raw_response
+                environment["TEST_GH_RAW"] = "1"
+                environment["TEST_GH_STDOUT"] = stdout
+                environment["TEST_GH_STDERR"] = stderr
+                environment["TEST_GH_EXIT"] = str(exit_code)
             if ci:
                 environment["CI"] = "true"
             else:
@@ -124,6 +136,110 @@ class ReviewThreadGuardTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0)
         self.assertIn("Mode: STANDARD", result.stdout)
+
+    def assert_api_failure(
+        self, result: subprocess.CompletedProcess[str], *expected_stderr: str
+    ) -> None:
+        self.assertEqual(result.returncode, 3)
+        self.assertNotIn("❌", result.stdout)
+        self.assertNotIn("Thread States", result.stdout)
+        for text in expected_stderr:
+            self.assertIn(text, result.stderr)
+
+    def test_gh_cli_failure_is_reported_on_stderr_with_credentials_redacted(self) -> None:
+        token = "ghp_" + "A1b2C3d4E5f6G7h8I9j0"
+        fine_grained = "github_pat_" + "11AAAAAAA0_secretvalue"
+        result = self.run_guard(
+            raw_response=(
+                "",
+                "HTTP 401: Bad credentials (https://api.github.com/graphql)\n"
+                f"Authorization: token {token}\n"
+                f"Bearer {fine_grained}\n",
+                1,
+            )
+        )
+
+        self.assert_api_failure(
+            result,
+            "GitHub CLI GraphQL request failed (page 1, exit 1)",
+            "HTTP 401: Bad credentials",
+            "Authorization: [REDACTED]",
+            "Bearer [REDACTED]",
+        )
+        combined = result.stdout + result.stderr
+        self.assertNotIn(token, combined)
+        self.assertNotIn(fine_grained, combined)
+        self.assertNotIn("secretvalue", combined)
+
+    def test_graphql_errors_with_nonzero_exit_are_reported_on_stderr(self) -> None:
+        result = self.run_guard(
+            raw_response=(
+                '{"data":null,"errors":[{"message":"Field \'bogus\' doesn\'t exist"}]}',
+                "gh: Field 'bogus' doesn't exist\n",
+                1,
+            )
+        )
+
+        self.assert_api_failure(
+            result,
+            "GitHub CLI GraphQL request failed",
+            "   - Field 'bogus' doesn't exist",
+        )
+
+    def test_graphql_errors_with_zero_exit_are_reported_on_stderr(self) -> None:
+        result = self.run_guard(
+            raw_response=(
+                '{"data":null,"errors":[{"message":"API rate limit exceeded"}]}',
+                "",
+                0,
+            )
+        )
+
+        self.assert_api_failure(
+            result,
+            "GitHub GraphQL API returned errors (page 1)",
+            "   - API rate limit exceeded",
+        )
+
+    def test_missing_pull_request_is_reported_on_stderr(self) -> None:
+        result = self.run_guard(
+            raw_response=('{"data":{"repository":{"pullRequest":null}}}', "", 0)
+        )
+
+        self.assert_api_failure(
+            result,
+            "Pull request #123 not found in example/repo",
+            "insufficient permissions",
+        )
+
+    def test_non_json_response_is_reported_on_stderr(self) -> None:
+        result = self.run_guard(raw_response=("<html>Bad gateway</html>", "", 0))
+
+        self.assert_api_failure(result, "expected a JSON object")
+
+    def test_malformed_review_threads_are_reported_on_stderr(self) -> None:
+        result = self.run_guard(
+            raw_response=(
+                '{"data":{"repository":{"pullRequest":{"title":"Fixture",'
+                '"reviewThreads":{"nodes":"invalid"}}}}}',
+                "",
+                0,
+            )
+        )
+
+        self.assert_api_failure(result, "malformed reviewThreads structure")
+
+    def test_missing_data_object_is_reported_on_stderr(self) -> None:
+        result = self.run_guard(raw_response=("{}", "", 0))
+
+        self.assert_api_failure(result, "missing data object")
+
+    def test_successful_check_keeps_diagnostics_off_stderr(self) -> None:
+        result = self.run_guard("resolved", strict=True)
+
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stderr, "")
+        self.assertIn("Mode: STRICT", result.stdout)
 
     def test_quality_workflow_selects_strict_mode_explicitly(self) -> None:
         workflow = (PROJECT_ROOT / ".github" / "workflows" / "quality.yml").read_text(

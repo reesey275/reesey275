@@ -61,8 +61,9 @@ not preserve the necessary review context.
 - The human owner performs the final resolution in GitHub UI.
 - Automated or batch resolution is not a substitute for owner inspection.
 
-The legacy resolution helpers remain human-only administrative tools. Their
-existence does not authorize an agent or CI job to mutate thread state.
+The legacy resolution helpers are retired. The retained guard supports only
+read-only inspection; it does not source external force registries or submit
+review-thread mutations. Human resolution remains in GitHub UI.
 
 ## CI reporting contract
 
