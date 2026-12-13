@@ -6,13 +6,12 @@ PR="${1:-}"
 STRICT=false
 
 print_usage() {
-  cat <<'USAGE'
-Usage: pr_threads_guard.sh <PR_NUMBER|PR_URL> [--check] [--strict]
-  --check   Read-only inspection (default).
-  --strict  Fail on every unresolved thread, including outdated threads.
-Exit codes: 0 clear, 1 blocking threads, 2 usage error, 3 API error.
-Thread resolution is performed only by the human owner in GitHub UI.
-USAGE
+  printf '%s\n' \
+    'Usage: pr_threads_guard.sh <PR_NUMBER|PR_URL> [--check] [--strict]' \
+    '  --check   Read-only inspection (default).' \
+    '  --strict  Fail on every unresolved thread, including outdated threads.' \
+    'Exit codes: 0 clear, 1 blocking threads, 2 usage error, 3 API error.' \
+    'Thread resolution is performed only by the human owner in GitHub UI.'
 }
 
 if [[ "${PR}" == "-h" || "${PR}" == "--help" ]]; then
