@@ -17,13 +17,13 @@ All GitHub Actions MUST be pinned to full commit SHAs (not tags) to prevent supp
 
 ### actions/checkout
 
-| Field       | Value                                                           |
-| ----------- | --------------------------------------------------------------- |
-| Repository  | [actions/checkout](https://github.com/actions/checkout)         |
-| Version     | v6.0.1                                                              |
-| SHA         | `8e8c483db84b4bee98b60c0593521ed34d9990e8`                      |
-| Used in     | All workflows                                                   |
-| Observed in current workflows | 2026-12                                                         |
+| Field                         | Value                                                   |
+| ----------------------------- | ------------------------------------------------------- |
+| Repository                    | [actions/checkout](https://github.com/actions/checkout) |
+| Version                       | v6.0.1                                                  |
+| SHA                           | `8e8c483db84b4bee98b60c0593521ed34d9990e8`              |
+| Used in                       | All workflows                                           |
+| Observed in current workflows | 2026-12                                                 |
 
 #### Why actions/checkout Is Used
 
