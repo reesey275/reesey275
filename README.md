@@ -265,41 +265,41 @@ public output.
 
 - **Time Zone:** America/New\_York
 - **Reporting Window:** 7 inclusive calendar dates (latest may be partial)
-- **Date Range:** 2026-12-12 - 2026-12-18
-- **Total Tracked:** 32 hrs 49 mins
-- **Daily Average:** 4 hrs 41 mins
-- **Best Day:** 2026-12-12 (9 hrs 29 mins)
+- **Date Range:** 2026-12-13 - 2026-12-19
+- **Total Tracked:** 25 hrs 8 mins
+- **Daily Average:** 3 hrs 35 mins
+- **Best Day:** 2026-12-17 (6 hrs 7 mins)
 
 ### Languages
 
-- Markdown: 15 hrs 16 mins (46.54%)
-- Other: 7 hrs 42 mins (23.50%)
-- JSON with Comments: 3 hrs 30 mins (10.70%)
-- Bash: 1 hr 59 mins (6.06%)
-- JavaScript: 1 hr 8 mins (3.48%)
+- Markdown: 12 hrs 55 mins (51.41%)
+- JSON with Comments: 3 hrs 54 mins (15.56%)
+- Other: 2 hrs 45 mins (10.96%)
+- Bash: 1 hr 50 mins (7.29%)
+- JavaScript: 1 hr 3 mins (4.20%)
 
 ### Editors
 
-- Copilot CLI: 14 hrs 33 mins (44.35%)
-- Copilot: 8 hrs 43 mins (26.59%)
-- Codex Vscode: 4 hrs 57 mins (15.11%)
+- Copilot CLI: 12 hrs 10 mins (48.42%)
+- Copilot: 8 hrs 29 mins (33.79%)
+- VS Code: 4 hrs 28 mins (17.79%)
 
 ### Operating Systems
 
-- Windows: 24 hrs 57 mins (76.03%)
-- Linux: 7 hrs 52 mins (23.97%)
+- Windows: 16 hrs 27 mins (65.44%)
+- Linux: 8 hrs 41 mins (34.56%)
 
 ### Categories
 
-- AI Coding: 29 hrs 20 mins (89.39%)
-- Coding: 3 hrs 15 mins (9.90%)
-- Writing Docs: 13 mins (0.71%)
+- AI Coding: 21 hrs 2 mins (83.68%)
+- Coding: 4 hrs 4 mins (16.18%)
+- Writing Docs: 1 min (0.13%)
 
 _Category names, including "AI Coding," are WakaTime classifications and do not measure authorship._
 
 </details>
 
-_Last successful refresh: 2026-12-19 00:07:54 UTC_
+_Last successful refresh: 2026-12-20 00:08:37 UTC_
 <!--END_SECTION:waka-->
 
 ## 🌐 Connect With Me
