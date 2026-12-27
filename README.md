@@ -265,38 +265,32 @@ public output.
 
 - **Time Zone:** America/New\_York
 - **Reporting Window:** 7 inclusive calendar dates (latest may be partial)
-- **Date Range:** 2026-12-19 - 2026-12-25
-- **Total Tracked:** 58 mins
-- **Daily Average:** 8 mins
-- **Best Day:** 2026-12-19 (58 mins)
+- **Date Range:** 2026-12-20 - 2026-12-26
+- **Total Tracked:** 0 mins
+- **Daily Average:** 0 mins
+- **Best Day:** 2026-12-20 (0 mins)
 
 ### Languages
 
-- Markdown: 49 mins (84.66%)
-- Other: 9 mins (15.32%)
-- TypeScript: 0 mins (0.01%)
-- JavaScript: 0 mins (0.00%)
-- Text: 0 mins (0.00%)
+- No activity recorded
 
 ### Editors
 
-- Copilot CLI: 32 mins (54.57%)
-- VS Code: 15 mins (26.20%)
-- Copilot: 11 mins (19.23%)
+- No activity recorded
 
 ### Operating Systems
 
-- Windows: 58 mins (100.00%)
+- No activity recorded
 
 ### Categories
 
-- AI Coding: 58 mins (100.00%)
+- No activity recorded
 
 _Category names, including "AI Coding," are WakaTime classifications and do not measure authorship._
 
 </details>
 
-_Last successful refresh: 2026-12-26 00:08:03 UTC_
+_Last successful refresh: 2026-12-27 00:09:21 UTC_
 <!--END_SECTION:waka-->
 
 ## 🌐 Connect With Me
