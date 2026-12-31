@@ -265,14 +265,15 @@ public output.
 
 - **Time Zone:** America/New\_York
 - **Reporting Window:** 7 inclusive calendar dates (latest may be partial)
-- **Date Range:** 2026-12-23 - 2026-12-29
+- **Date Range:** 2026-12-24 - 2026-12-30
 - **Total Tracked:** 0 mins
 - **Daily Average:** 0 mins
-- **Best Day:** 2026-12-23 (0 mins)
+- **Best Day:** 2026-12-24 (0 mins)
 
 ### Languages
 
 - JSON with Comments: 0 mins (0.00%)
+- Markdown: 0 mins (0.00%)
 
 ### Editors
 
@@ -285,12 +286,13 @@ public output.
 ### Categories
 
 - Coding: 0 mins (0.00%)
+- Writing Docs: 0 mins (0.00%)
 
 _Category names, including "AI Coding," are WakaTime classifications and do not measure authorship._
 
 </details>
 
-_Last successful refresh: 2026-12-30 00:08:34 UTC_
+_Last successful refresh: 2026-12-31 00:08:29 UTC_
 <!--END_SECTION:waka-->
 
 ## 🌐 Connect With Me
